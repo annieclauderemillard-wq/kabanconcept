@@ -1,3 +1,4 @@
 User-agent: *
-Disallow: /
-# Version démo : remplacer par "Allow: /" et ajouter le sitemap au lancement.
+Allow: /
+# Démo : la balise meta noindex empêche Google d indexer la page.
+# Laisser l accès ouvert pour que Messenger et Facebook puissent afficher l aperçu du lien.
