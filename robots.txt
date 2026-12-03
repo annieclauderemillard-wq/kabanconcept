@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /
+# Version démo : remplacer par "Allow: /" et ajouter le sitemap au lancement.
