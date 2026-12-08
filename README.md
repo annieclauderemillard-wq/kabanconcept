@@ -1,7 +1,9 @@
 # KabanConcept – prototype du site
 
 Prototype du site transactionnel de KabanConcept (kabanconcept.ca), par Stratégie Pragmatik.
-Modèle : site Plancher Nouveau Monde (une page, sections dépliables, haut de page bento, boutique Shopify, Loi 25).
+Modèle : site Plancher Nouveau Monde (une page, haut de page bento, boutique Shopify Buy Button, Loi 25).
+
+Boutique : kabanconcept-p863e1ac.myshopify.com (transfert client, compte Partner Stratégie Pragmatik). Collection « Boutique en ligne » (balise `jardin`) affichée par Buy Button. Articles sur soumission : balise `sur-soumission`, en brouillon.
 
 - `index.html` : version française (CSS, JS, polices et logo intégrés)
 - `en.html` : version anglaise (à venir)
@@ -17,6 +19,5 @@ Modèle : site Plancher Nouveau Monde (une page, sections dépliables, haut de p
 - Logo original en vectoriel (SVG, AI ou PDF) et photos réelles des réalisations
 
 ## Avant le lancement
-- Remplacer les photos Unsplash par celles du client (à la racine du dépôt)
-- Brancher le Buy Button Shopify et le formulaire Formspree
+- Brancher le formulaire Formspree
 - Retirer `noindex` et ouvrir `robots.txt`
