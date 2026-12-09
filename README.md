@@ -3,7 +3,7 @@
 Prototype du site transactionnel de KabanConcept (kabanconcept.ca), par Stratégie Pragmatik.
 Modèle : site Plancher Nouveau Monde (une page, haut de page bento, boutique Shopify Buy Button, Loi 25).
 
-Boutique : kabanconcept-p863e1ac.myshopify.com (transfert client, compte Partner Stratégie Pragmatik). Le site lit la collection « Site web » (tous les produits du fournisseur KabanConcept) par l’API Storefront, avec le canal Buy Button. Articles sur soumission : balise `sur-soumission`, stock bloqué à 0.
+Boutique : 4buc5s-cu.myshopify.com (boutique de Guillaume). Copie de travail : kabanconcept-p863e1ac.myshopify.com (compte Partner Stratégie Pragmatik). Le site lit la collection « Site web » (tous les produits du fournisseur KabanConcept) par l’API Storefront, avec le canal Buy Button. Articles sur soumission : balise `sur-soumission`, stock bloqué à 0.
 
 - `index.html` : version française (CSS, JS, polices et logo intégrés)
 - `en.html` : version anglaise (à venir)

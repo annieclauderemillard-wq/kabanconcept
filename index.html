@@ -567,9 +567,9 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
   /* ---- Produits ----
-     Boutique Shopify « KabanConcept » (transfert client, compte Partner Stratégie Pragmatik).
+     Boutique Shopify de KabanConcept (compte de Guillaume Raymond).
      La clé Storefront est publique par nature (catalogue + panier). */
-  var SHOP = {domain:'kabanconcept-p863e1ac.myshopify.com', token:'820a5afe697231a167ac7fabe0c40429', collection:'gid://shopify/Collection/338860048540', api:'2024-10'};
+  var SHOP = {domain:'4buc5s-cu.myshopify.com', token:'c2c31b41c80de731230fc2ddc9efe1a0', collection:'gid://shopify/Collection/517070684467', api:'2024-10'};
   function sf(query, variables){
     return fetch('https://' + SHOP.domain + '/api/' + SHOP.api + '/graphql.json', {method:'POST', headers:{'Content-Type':'application/json','X-Shopify-Storefront-Access-Token':SHOP.token}, body:JSON.stringify({query:query, variables:variables||{}})})
       .then(function(r){ return r.json(); }).then(function(j){ if (j.errors) throw j.errors; return j.data; });
@@ -656,6 +656,9 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
   }
   function montrerFormat(){
     if (!variante || !variante.image) return;
+    var cle = function(u){ return String(u).split('?')[0].split('/').pop().replace(/_[0-9a-f-]{20,}/,''); };
+    var g0 = $('#f-galerie'), im0 = g0.querySelector('img[data-format]');
+    if (courant.imgs.some(function(i){ return cle(i.url || i) === cle(variante.image.url); })){ if (im0) im0.remove(); return; }
     var g = $('#f-galerie'), im = g.querySelector('img[data-format]');
     if (!im){ im = document.createElement('img'); im.setAttribute('data-format',''); g.insertBefore(im, g.firstChild); }
     im.src = variante.image.url; im.alt = variante.image.altText || (courant.titre + ' ' + variante.title);
