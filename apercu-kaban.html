@@ -619,11 +619,11 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
   function secours(){
     horsLigne = true;
     produits = trier(SECOURS.map(function(n){ return normaliser({id:n.h, sur:n.s, pt:n.pt, titre:n.t, desc:n.d, imgs:n.i,
-      variantes:n.v.map(function(v){ return {id:null, title:v[0], availableForSale:true, price:{amount:v[1]}}; })}); }));
+      variantes:n.v.map(function(v){ var f = n.h === 'bac-de-jardinage' ? 'bac-format-' + v[0].replace(/ /g,'') + '.jpg' : null; return {id:null, title:v[0], availableForSale:true, price:{amount:v[1]}, image: f ? {url:f, altText:n.t + ' ' + v[0]} : null}; })}); }));
     afficher(); remplirProjets();
   }
   function charger(essai){
-    sf('query($id:ID!){collection(id:$id){products(first:100){nodes{handle title productType tags descriptionHtml images(first:6){nodes{url(transform:{maxWidth:1000}) altText}} variants(first:30){nodes{id title availableForSale price{amount}}}}}}}', {id:SHOP.collection})
+    sf('query($id:ID!){collection(id:$id){products(first:100){nodes{handle title productType tags descriptionHtml images(first:6){nodes{url(transform:{maxWidth:1000}) altText}} variants(first:30){nodes{id title availableForSale price{amount} image{url(transform:{maxWidth:1000}) altText}}}}}}}', {id:SHOP.collection})
       .then(function(d){
         produits = trier(d.collection.products.nodes.map(function(n){ return normaliser({id:n.handle, sur:n.tags.indexOf('sur-soumission') > -1, pt:n.productType, titre:n.title, desc:n.descriptionHtml, imgs:n.images.nodes, variantes:n.variants.nodes}); }));
         afficher(); remplirProjets();
@@ -654,6 +654,13 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
     $('#q-plus').onclick = function(){ qte++; rendreBas(); };
     $('#f-ajout').onclick = function(){ ajouter(variante.id, qte, this); };
   }
+  function montrerFormat(){
+    if (!variante || !variante.image) return;
+    var g = $('#f-galerie'), im = g.querySelector('img[data-format]');
+    if (!im){ im = document.createElement('img'); im.setAttribute('data-format',''); g.insertBefore(im, g.firstChild); }
+    im.src = variante.image.url; im.alt = variante.image.altText || (courant.titre + ' ' + variante.title);
+    g.scrollTo ? g.scrollTo({left:0, top:0}) : null;
+  }
   function ouvrirFiche(id){
     var p = produits.filter(function(x){ return x.id === id; })[0]; if (!p) return;
     courant = p; qte = 1; variante = p.variantes ? p.variantes[0] : null;
@@ -663,9 +670,10 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
     var opt = $('#f-options');
     if (p.variantes && p.variantes.length > 1){
       opt.innerHTML = '<label>Format</label><div class="formats">' + p.variantes.map(function(v,i){ return '<button type="button" data-v="' + i + '"' + (i ? '' : ' class="on"') + '>' + esc(v.title) + '</button>'; }).join('') + '</div>';
-      opt.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ opt.querySelectorAll('[data-v]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); variante = p.variantes[+b.dataset.v]; $('#f-prix').textContent = argent(variante.price.amount); rendreBas(); }; });
+      opt.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ opt.querySelectorAll('[data-v]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); variante = p.variantes[+b.dataset.v]; $('#f-prix').textContent = argent(variante.price.amount); montrerFormat(); rendreBas(); }; });
     } else opt.innerHTML = '';
     $('#f-prix').textContent = p.sur ? 'Sur soumission' : argent(variante.price.amount);
+    montrerFormat();
     rendreBas();
     feuille.querySelector('.defile').scrollTop = 0;
     ouvrirCouche(feuille);
