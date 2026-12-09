@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-# Démo : la balise meta noindex empêche Google d indexer la page.
-# Laisser l accès ouvert pour que Messenger et Facebook puissent afficher l aperçu du lien.
+Sitemap: https://kabanconcept.ca/sitemap.xml
