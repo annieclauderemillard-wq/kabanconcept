@@ -177,6 +177,7 @@ nav.menu a:hover{color:var(--creme)}
 .formats{display:flex;flex-wrap:wrap;gap:8px}
 .formats button{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--ligne);background:transparent;cursor:pointer;font-size:.85rem}
 .formats button.on{border-color:var(--creme);background:rgba(236,233,228,.08)}
+.note-depot{margin-top:12px;font-size:.82rem;opacity:.8;line-height:1.5}
 .qte{display:inline-flex;align-items:center;border:1px solid var(--ligne);border-radius:999px}
 .qte button{width:44px;height:44px;border:none;background:none;cursor:pointer;font-size:1.1rem}
 .qte span{min-width:28px;text-align:center}
@@ -702,9 +703,12 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
   document.querySelectorAll('[data-chip]').forEach(function(b){ b.addEventListener('click', function(){ choisirFiltre(b.dataset.chip); }); });
   document.querySelectorAll('[data-filtre]').forEach(function(b){ b.addEventListener('click', function(){ choisirFiltre(b.dataset.filtre); $('#boutique').scrollIntoView({behavior: reduit ? 'auto' : 'smooth'}); }); });
 
+  function estDepot(v){ return /d[ée]p[ôo]t/i.test(v.title || ''); }
+  function optsDe(v){ return (v.selectedOptions && v.selectedOptions.length && v.selectedOptions[0].name !== 'Title') ? v.selectedOptions : [{name:'Format', value:v.title}]; }
   function normaliser(n){
     var sur = n.sur, pt = n.pt;
-    var px = n.variantes.map(function(v){ return +v.price.amount; });
+    var pleins = n.variantes.filter(function(v){ return !estDepot(v); });
+    var px = (pleins.length ? pleins : n.variantes).map(function(v){ return +v.price.amount; });
     return {id:n.id, sur:sur, renfort:!!n.renfort, cat: !sur ? 'jardin' : (pt === 'Poulaillers' ? 'poulaillers' : 'sur-mesure'),
             label: pt || (sur ? 'Sur mesure' : 'Jardin'),
             titre:n.titre, desc:n.desc, imgs:n.imgs, variantes: sur ? null : n.variantes,
@@ -721,7 +725,7 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
     afficher(); remplirProjets();
   }
   function charger(essai){
-    sf('query($id:ID!){collection(id:$id){products(first:100){nodes{handle title productType tags descriptionHtml images(first:6){nodes{url(transform:{maxWidth:1000}) altText}} variants(first:30){nodes{id title availableForSale price{amount} image{url(transform:{maxWidth:1000}) altText}}}}}}}', {id:SHOP.collection})
+    sf('query($id:ID!){collection(id:$id){products(first:100){nodes{handle title productType tags descriptionHtml images(first:6){nodes{url(transform:{maxWidth:1000}) altText}} variants(first:50){nodes{id title availableForSale selectedOptions{name value} price{amount} image{url(transform:{maxWidth:1000}) altText}}}}}}}', {id:SHOP.collection})
       .then(function(d){
         produits = trier(d.collection.products.nodes.map(function(n){ return normaliser({id:n.handle, sur:n.tags.indexOf('sur-soumission') > -1, renfort:n.tags.indexOf('le-renfort') > -1, pt:n.productType, titre:n.title, desc:n.descriptionHtml, imgs:n.images.nodes, variantes:n.variants.nodes}); }));
         afficher(); remplirProjets();
@@ -770,8 +774,29 @@ footer .copy{margin-top:34px;font-size:.76rem;color:rgba(236,233,228,.45)}
     $('#f-desc').innerHTML = p.desc + (p.renfort ? '<p class="mot-rf">Pour chaque article vendu, 10 $ sont remis à la <a href="https://lerenfort.com/" target="_blank" rel="noopener">Fondation Le Renfort</a>.</p>' : '');
     var opt = $('#f-options');
     if (p.variantes && p.variantes.length > 1){
-      opt.innerHTML = '<label>Format</label><div class="formats">' + p.variantes.map(function(v,i){ return '<button type="button" data-v="' + i + '"' + (i ? '' : ' class="on"') + '>' + esc(v.title) + '</button>'; }).join('') + '</div>';
-      opt.querySelectorAll('[data-v]').forEach(function(b){ b.onclick = function(){ opt.querySelectorAll('[data-v]').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); variante = p.variantes[+b.dataset.v]; $('#f-prix').textContent = argent(variante.price.amount); montrerFormat(); rendreBas(); }; });
+      var groupes = [], choix = {};
+      p.variantes.forEach(function(v){ optsDe(v).forEach(function(o){
+        var g = groupes.filter(function(x){ return x.nom === o.name; })[0];
+        if (!g){ g = {nom:o.name, vals:[]}; groupes.push(g); }
+        if (g.vals.indexOf(o.value) < 0) g.vals.push(o.value);
+      }); });
+      optsDe(variante).forEach(function(o){ choix[o.name] = o.value; });
+      opt.innerHTML = groupes.map(function(g, gi){
+        var lib = /dimension/i.test(g.nom) ? 'Format' : g.nom;
+        return '<label>' + esc(lib) + '</label><div class="formats">' + g.vals.map(function(val){ return '<button type="button" data-g="' + gi + '" data-val="' + esc(val) + '"' + (choix[g.nom] === val ? ' class="on"' : '') + '>' + esc(val) + '</button>'; }).join('') + '</div>';
+      }).join('') + '<p class="note-depot" hidden>Le solde est facturé avant la livraison. Le dépôt n\'est pas remboursable.</p>';
+      var appliquer = function(){
+        var v = p.variantes.filter(function(x){ return optsDe(x).every(function(o){ return choix[o.name] === o.value; }); })[0] || p.variantes[0];
+        if (!v.image){ var f0 = optsDe(v)[0].value, soeur = p.variantes.filter(function(x){ return x.image && optsDe(x)[0].value === f0; })[0]; if (soeur) v = Object.assign({}, v, {image:soeur.image}); }
+        variante = v; $('#f-prix').textContent = argent(variante.price.amount);
+        opt.querySelector('.note-depot').hidden = !estDepot(variante);
+        montrerFormat(); rendreBas();
+      };
+      opt.querySelectorAll('[data-g]').forEach(function(b){ b.onclick = function(){
+        var g = groupes[+b.dataset.g]; choix[g.nom] = b.dataset.val;
+        opt.querySelectorAll('[data-g="' + b.dataset.g + '"]').forEach(function(x){ x.classList.toggle('on', x === b); });
+        appliquer();
+      }; });
     } else opt.innerHTML = '';
     $('#f-prix').textContent = p.sur ? 'Sur soumission' : argent(variante.price.amount);
     montrerFormat();
